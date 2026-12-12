@@ -203,4 +203,24 @@ app.put('/api/admin/articles/:id', auth, image.single('image'), (q, s) => {
   const old = db.prepare('SELECT * FROM articles WHERE id=?').get(+q.params.id);
   const a = fields(q);
   if (!old) return s.status(404).json({ error: 'Article not found' });
-  if (!a
+  if (!a[0] || !a[2]) return s.status(400).json({ error: 'Title and article text are required' });
+  db.prepare(
+    'UPDATE articles SET title=?, excerpt=?, body=?, category=?, image=?, published_at=? WHERE id=?'
+  ).run(...a, q.file ? '/uploads/' + q.file.filename : old.image, old.id);
+  s.json({ ok: true });
+});
+
+app.delete('/api/admin/articles/:id', auth, (q, s) => {
+  db.prepare('DELETE FROM articles WHERE id=?').run(+q.params.id);
+  s.json({ ok: true });
+});
+
+app.delete('/api/admin/comments/:id', auth, (q, s) => {
+  db.prepare('DELETE FROM comments WHERE id=?').run(+q.params.id);
+  s.json({ ok: true });
+});
+
+app.use((e, q, s, n) => s.status(400).json({ error: e.message || 'Request failed' }));
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log('Blog running on port ' + port));
