@@ -98,6 +98,14 @@ const fields = (q) => [
   clean(q.body.published_at, 20) || new Date().toISOString().slice(0, 10),
 ];
 
+app.get('/', (q, s) => {
+  const indexPath = path.join(__dirname, 'public', 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return s.sendFile(indexPath);
+  }
+  s.send('Blog server is running. Add public/index.html to display your homepage.');
+});
+
 app.get('/api/articles', (q, s) => {
   const limit = Math.min(+q.query.limit || 6, 30);
   const offset = Math.max(+q.query.offset || 0, 0);
@@ -217,10 +225,4 @@ app.delete('/api/admin/articles/:id', auth, (q, s) => {
 
 app.delete('/api/admin/comments/:id', auth, (q, s) => {
   db.prepare('DELETE FROM comments WHERE id=?').run(+q.params.id);
-  s.json({ ok: true });
-});
-
-app.use((e, q, s, n) => s.status(400).json({ error: e.message || 'Request failed' }));
-
-const port = process.env.PORT || 3000;
-app.listen(port, () => console.log('Blog running on port ' + port));
+  s.json({ ok: true
