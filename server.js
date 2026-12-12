@@ -225,4 +225,10 @@ app.delete('/api/admin/articles/:id', auth, (q, s) => {
 
 app.delete('/api/admin/comments/:id', auth, (q, s) => {
   db.prepare('DELETE FROM comments WHERE id=?').run(+q.params.id);
-  s.json({ ok: true
+  s.json({ ok: true });
+});
+
+app.use((e, q, s, n) => s.status(400).json({ error: e.message || 'Request failed' }));
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log('Blog running on port ' + port));
