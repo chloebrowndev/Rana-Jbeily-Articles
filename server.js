@@ -45,14 +45,18 @@ db.exec(`
   );
 `);
 
+// Replace these two text values with your actual admin username and password
+const ADMIN_USER = 'rana';
+const ADMIN_PASS = 'Ashlandhigh0';
+
 if (
-  process.env.ADMIN_USERNAME &&
-  process.env.ADMIN_PASSWORD &&
-  !db.prepare('SELECT id FROM admins WHERE username=?').get(process.env.ADMIN_USERNAME)
+  ADMIN_USER &&
+  ADMIN_PASS &&
+  !db.prepare('SELECT id FROM admins WHERE username=?').get(ADMIN_USER)
 ) {
   db.prepare('INSERT INTO admins(username,password_hash) VALUES(?,?)').run(
-    process.env.ADMIN_USERNAME,
-    bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12)
+    ADMIN_USER,
+    bcrypt.hashSync(ADMIN_PASS, 12)
   );
 }
 
